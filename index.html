@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>祝福弹窗</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #f0f0f0; }
+        canvas { position: fixed; top: 0; left: 0; z-index: 1; }
+        #loading { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: "微软雅黑"; }
+    </style>
+</head>
+<body>
+    <div id="loading">正在准备祝福...</div>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        // 配置参数
+        const POPUP_TEXTS = [
+            "平安喜乐", "事事如意", "注意身体", "快快乐乐",
+            "健康平安", "万事如意", "笑口常开", "前程似锦",
+            "考研上岸", "考公上岸", "暴富", "好运连连",
+            "心想事成", "一帆风顺", "阖家幸福", "发财"
+        ];
+        const GRADIENT_COLORS = [
+            ["#FF9A9E", "#FAD0C4"], ["#84FAB0", "#84FAB0"], ["#D4FC79", "#96E6A1"],
+            ["#FFECD2", "#FCB69F"], ["#E0C3FC", "#8EC5FC"], ["#FFDEE9", "#B5FFFC"]
+        ];
+        const DECORATIONS = ["★", "☆", "♡", "♢", "♧", "♤", "■", "□", "◆", "◇"];
+        const POPUP_WIDTH = 180;
+        const POPUP_HEIGHT = 80;
+        const POPUP_DELAY = 150;
+        const TOTAL_POPUPS = 100;
+        const TOTAL_DURATION = 20000;
+
+        // 画布初始化
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resize();
+        window.addEventListener('resize', resize);
+
+        let popups = [];
+        let count = 0;
+        let stop = false;
+
+        // 创建弹窗
+        function createPopup() {
+            if (stop || count >= TOTAL_POPUPS) return;
+            const x = Math.random() * (canvas.width - POPUP_WIDTH);
+            const y = Math.random() * (canvas.height - POPUP_HEIGHT);
+            const text = POPUP_TEXTS[Math.floor(Math.random() * POPUP_TEXTS.length)];
+            const [start, end] = GRADIENT_COLORS[Math.floor(Math.random() * GRADIENT_COLORS.length)];
+            const decor = DECORATIONS[Math.floor(Math.random() * DECORATIONS.length)];
+            popups.push({x, y, text, start, end, decor});
+            count++;
+            setTimeout(createPopup, POPUP_DELAY);
+        }
+
+        // 绘制弹窗
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            popups.forEach(p => {
+                // 渐变背景
+                const grad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + POPUP_HEIGHT);
+                grad.addColorStop(0, p.start);
+                grad.addColorStop(1, p.end);
+                ctx.fillStyle = grad;
+                ctx.fillRect(p.x, p.y, POPUP_WIDTH, POPUP_HEIGHT);
+
+                // 文字
+                ctx.fillStyle = ["#FFECD2", "#D4FC79", "#84FAB0"].includes(p.start) ? "#333" : "#fff";
+                ctx.font = "bold 14px '微软雅黑'";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(p.text, p.x + 90, p.y + 40);
+
+                // 装饰
+                ctx.fillStyle = Math.random() > 0.5 ? "#fff" : "#555";
+                ctx.font = "10px Arial";
+                ctx.fillText(p.decor, p.x + 20, p.y + 20);
+                ctx.fillText(p.decor, p.x + 160, p.y + 60);
+            });
+            requestAnimationFrame(draw);
+        }
+
+        // 启动
+        window.onload = () => {
+            createPopup();
+            draw();
+            setTimeout(() => { stop = true; popups = []; }, TOTAL_DURATION);
+        };
+    </script>
+</body>
+</html>
